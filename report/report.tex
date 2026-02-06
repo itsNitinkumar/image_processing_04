@@ -1,0 +1,238 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+\usepackage{listings}
+\usepackage{float}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{2-D Discrete Fourier Transform: \\
+Implementation and Analysis}
+
+\author{
+    \IEEEauthorblockA{
+        Abhishek Misal  - 202352302 \\
+        Nitin kumar  - 202352323 \\
+        Mohd Anas - 202352322
+    }
+}
+
+\maketitle
+
+\begin{abstract}
+This report presents the implementation and analysis of a 2-D Discrete Fourier Transform (DFT) system for digital image processing. The work encompasses four key stages: generation of an 8×8 2-D DFT basis, creation of a binary rectangle image, computation of the 2-D DFT without using any ready-made FFT functions, and analysis of centered images using the (-1)$^{x+y}$ transformation. The implementation demonstrates the fundamental principles of frequency domain analysis in image processing, with all computations performed manually without relying on optimized library functions. Results show characteristic frequency patterns for rectangular structures, and the centering transformation successfully shifts the zero-frequency component to the center of the spectrum.
+\end{abstract}
+
+\begin{IEEEkeywords}
+2-D DFT, Discrete Fourier Transform, Frequency Domain, Image Processing, Spectral Analysis, Centering Transform
+\end{IEEEkeywords}
+
+\section{Introduction}
+The Discrete Fourier Transform (DFT) is a fundamental tool in digital signal and image processing, enabling the transformation of spatial domain information into the frequency domain. This transformation reveals important characteristics about the frequency content of images, facilitating operations such as filtering, compression, and pattern recognition.
+
+In two-dimensional image processing, the 2-D DFT decomposes an image into its constituent sinusoidal components. Unlike its one-dimensional counterpart, the 2-D DFT captures spatial frequency variations in both horizontal and vertical directions, making it particularly suitable for analyzing image structures and patterns.
+
+This laboratory work implements the complete 2-D DFT computation from scratch, avoiding the use of optimized Fast Fourier Transform (FFT) algorithms. While computationally intensive, this approach provides deep insight into the mathematical foundations of frequency domain analysis. The objectives include:
+
+\begin{enumerate}
+    \item Generation and visualization of 8×8 2-D DFT basis functions
+    \item Creation of test images with rectangular structures
+    \item Manual computation of 2-D DFT for frequency analysis
+    \item Application of centering transforms for improved visualization
+\end{enumerate}
+
+\section{Theoretical Background}
+
+\subsection{2-D Discrete Fourier Transform}
+The forward 2-D DFT of an $M \times N$ image $f(x,y)$ is defined as:
+
+\begin{equation}
+F(u,v) = \sum_{x=0}^{M-1} \sum_{y=0}^{N-1} f(x,y) e^{-j2\pi\left(\frac{ux}{M} + \frac{vy}{N}\right)}
+\end{equation}
+
+where:
+\begin{itemize}
+    \item $f(x,y)$ is the spatial domain image
+    \item $F(u,v)$ is the frequency domain representation
+    \item $u$ and $v$ are frequency coordinates ($0 \leq u < M$, $0 \leq v < N$)
+    \item $j = \sqrt{-1}$ is the imaginary unit
+\end{itemize}
+
+The magnitude spectrum is typically displayed using logarithmic scaling for better visualization:
+
+\begin{equation}
+|F(u,v)|_{log} = \log(1 + |F(u,v)|)
+\end{equation}
+
+\subsection{DFT Basis Functions}
+The 2-D DFT can be interpreted as decomposing an image into a linear combination of basis functions. For an 8×8 DFT, there are 64 basis functions $\phi_{u,v}(x,y)$, each corresponding to a specific frequency pair $(u,v)$:
+
+\begin{equation}
+\phi_{u,v}(x,y) = \cos\left(2\pi\left(\frac{ux}{8} + \frac{vy}{8}\right)\right)
+\end{equation}
+
+These basis functions represent different spatial frequencies and orientations in the image.
+
+\subsection{Centering Transform}
+The standard DFT places the zero-frequency component (DC component) at the origin $F(0,0)$. For better visualization, the centering transform multiplies the input image by $(-1)^{x+y}$:
+
+\begin{equation}
+g(x,y) = f(x,y) \cdot (-1)^{x+y}
+\end{equation}
+
+This operation shifts the zero-frequency component to the center of the spectrum, facilitating analysis of frequency distribution around the DC component.
+
+\section{Methodology}
+
+\subsection{Step 1: DFT Basis Generation}
+The first step generates all 64 basis functions for an 8×8 2-D DFT. Each basis function $\phi_{u,v}(x,y)$ is computed using the cosine component of the complex exponential. The 64 functions are arranged in an 8×8 grid and displayed as a single 64×64 image, where each 8×8 block represents one basis function.
+
+Implementation details:
+\begin{itemize}
+    \item Basis size: 8×8 pixels
+    \item Display arrangement: 64×64 pixels (8×8 grid of basis functions)
+    \item Normalization applied for visualization
+\end{itemize}
+
+\subsection{Step 2: Rectangle Image Creation}
+A binary test image of size 64×64 pixels is created, containing a rectangular structure. The user specifies:
+\begin{itemize}
+    \item Top-left corner position $(x_0, y_0)$
+    \item Rectangle dimensions (width $w$, height $h$)
+\end{itemize}
+
+Pixels inside the rectangle are set to 1 (white), while background pixels remain 0 (black). This creates a simple geometric structure ideal for frequency analysis.
+
+\subsection{Step 3: 2-D DFT Computation}
+The 2-D DFT is computed manually using nested loops implementing Equation (1). For a 64×64 image, this requires:
+\begin{itemize}
+    \item Outer loops: $64 \times 64 = 4,096$ frequency points
+    \item Inner loops: $64 \times 64 = 4,096$ spatial points per frequency
+    \item Total operations: $\sim 16.8$ million complex multiplications
+\end{itemize}
+
+The computational complexity is $O(N^4)$ for an $N \times N$ image, compared to $O(N^2 \log N)$ for FFT algorithms. Progress indicators are displayed every 8 rows to monitor computation.
+
+\subsection{Step 4: Centered DFT Analysis}
+The rectangle image is multiplied by $(-1)^{x+y}$ to create a centered version. This transforms the image into a checkerboard pattern where original white pixels alternate between positive and negative values. The 2-D DFT is then computed for this centered image, resulting in a frequency spectrum with the DC component at the center.
+
+\section{Results and Discussion}
+
+\subsection{DFT Basis Functions}
+Figure \ref{fig:step1} shows the complete set of 8×8 DFT basis functions. The basis functions progress from low frequencies (top-left) to high frequencies (bottom-right). Each function represents a different combination of horizontal and vertical frequency components.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{results/step1_dft_basis.png}
+    \caption{8×8 2-D DFT basis functions displayed as 64×64 image. Low frequencies appear in the upper-left region, while high frequencies dominate the lower-right.}
+    \label{fig:step1}
+\end{figure}
+
+Key observations:
+\begin{itemize}
+    \item Basis functions show clear sinusoidal patterns
+    \item Frequency increases from top-left to bottom-right
+    \item Diagonal patterns indicate combined horizontal and vertical frequencies
+\end{itemize}
+
+\subsection{Binary Rectangle Image}
+Figure \ref{fig:step2} displays the binary test image containing a rectangular structure. The sharp edges of the rectangle contribute to a wide range of frequency components in the Fourier domain.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{results/step2_rectangle.png}
+    \caption{Binary 64×64 image with rectangular structure used as test input for DFT analysis.}
+    \label{fig:step2}
+\end{figure}
+
+\subsection{2-D DFT Magnitude Spectrum}
+Figure \ref{fig:step3} shows the magnitude spectrum of the rectangle image. The spectrum exhibits the characteristic sinc-like pattern expected for rectangular structures, with the highest magnitude at the DC component (top-left corner) and decreasing magnitudes along the axes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{results/step3_dft_magnitude.png}
+    \caption{2-D DFT magnitude spectrum of the rectangle image (logarithmic scale). The bright spot at the origin represents the DC component.}
+    \label{fig:step3}
+\end{figure}
+
+Analysis of the spectrum reveals:
+\begin{itemize}
+    \item Strong DC component due to the non-zero mean of the image
+    \item Cross-shaped pattern indicating dominant horizontal and vertical frequencies
+    \item Frequency decay following a sinc-like envelope
+\end{itemize}
+
+\subsection{Centered Image and Spectrum}
+Figures \ref{fig:step4a} and \ref{fig:step4b} show the centered image and its DFT magnitude spectrum. The centering transform creates a checkerboard pattern in the spatial domain, effectively shifting the frequency spectrum.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{results/step4a_centered_image.png}
+    \caption{Rectangle image after applying the centering transform $(-1)^{x+y}$, creating an alternating checkerboard pattern.}
+    \label{fig:step4a}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\textwidth]{results/step4b_centered_dft_magnitude.png}
+    \caption{2-D DFT magnitude spectrum of the centered image. The DC component is now at the center, facilitating symmetric frequency analysis.}
+    \label{fig:step4b}
+\end{figure}
+
+The centered spectrum demonstrates:
+\begin{itemize}
+    \item Zero-frequency component relocated to the center
+    \item Symmetric distribution around the center point
+    \item Improved visualization of frequency content distribution
+    \item Cross-pattern aligned with image axes
+\end{itemize}
+
+\subsection{Performance Analysis}
+The manual DFT implementation required approximately 2-3 minutes per 64×64 image on a modern processor. While significantly slower than FFT implementations (typically milliseconds), this approach provides educational value by exposing the fundamental computations.
+
+Computational statistics:
+\begin{itemize}
+    \item Image size: 64×64 pixels
+    \item Total DFT coefficients: 4,096
+    \item Complex operations per coefficient: 4,096
+    \item Total complex multiplications: $\sim 16.8$ million
+\end{itemize}
+
+\section{Conclusion}
+This laboratory work successfully implemented a complete 2-D DFT analysis system without relying on optimized FFT libraries. The key achievements include:
+
+\begin{enumerate}
+    \item Successful generation and visualization of 8×8 DFT basis functions, demonstrating the fundamental building blocks of frequency decomposition
+    \item Creation of customizable test images with rectangular structures
+    \item Manual computation of 2-D DFT with magnitude spectrum visualization
+    \item Application of centering transforms for improved frequency domain representation
+\end{enumerate}
+
+The results confirm expected theoretical behavior, with rectangular structures producing characteristic sinc-like frequency patterns. The centering transform successfully relocates the DC component to the spectrum center, enabling better analysis of symmetric frequency distributions.
+
+While computationally intensive compared to FFT algorithms, the manual implementation provides valuable insight into the mathematical foundations of frequency domain analysis. Future work could extend this to include inverse DFT, filtering operations, and optimization techniques approaching FFT performance.
+
+\section{Acknowledgment}
+We acknowledge the our instructors Professor Jignesh Patel for guidance to this laboratory assignment.
+
+\begin{thebibliography}{00}
+\bibitem{github}
+Image Processing LAB04 (2-D Discrete Fourier Transform (DFT)) \\
+Available: \url{https://github.com/itsNitinkumar/image_processing_04}
+\end{thebibliography}
+
+\end{document}
